@@ -422,6 +422,7 @@ export default function Home() {
 
   function handleDragStart(event: DragStartEvent) {
     const data = event.active.data.current;
+    if (data?.origin === 'skill-editor') return;
     setActiveDragId(data?.sectionId ?? (event.active.id as string));
   }
 
@@ -429,6 +430,7 @@ export default function Home() {
     const { active, over } = event;
     if (!over) return;
     const data = active.data.current;
+    if (data?.origin === 'skill-editor') return;
     const sectionId = data?.sectionId ?? (active.id as string);
     const overId = over.id as string;
     const activeSection = sectionOrder.find((sec) => sec.id === sectionId);
@@ -450,6 +452,7 @@ export default function Home() {
     const { active, over } = event;
     if (!over) return;
     const data = active.data.current;
+    if (data?.origin === 'skill-editor') return;
     const sectionId = data?.sectionId ?? (active.id as string);
     const overId = over.id as string;
     if (overId === "zone-main" || overId === "zone-sidebar") return;

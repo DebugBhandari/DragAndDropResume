@@ -1,7 +1,42 @@
 'use client';
+import { DndContext, closestCenter, type DragEndEvent } from '@dnd-kit/core';
+import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 import { useResumeStore } from '@/store/useResumeStore';
 import { SectionType, Language, Skill } from '@/types/resume';
 import { sortProjectsByDateDesc, sortWorkExperienceByDateDesc } from '@/utils/dateSort';
+
+function SortableSkillCard({ skill }: { skill: Skill }) {
+  const { updateSkill, removeSkill } = useResumeStore();
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: skill.id,
+    data: { origin: 'skill-editor' },
+  });
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={{ transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.45 : 1 }}
+      className="form-card flex gap-2 items-center"
+    >
+      <button
+        type="button"
+        {...attributes}
+        {...listeners}
+        className="shrink-0 cursor-grab touch-none rounded px-1.5 py-2 text-slate-500 hover:bg-slate-200 hover:text-slate-800 active:cursor-grabbing"
+        title="Drag to reorder skill"
+        aria-label={`Drag ${skill.name || 'skill'} to reorder`}
+      >
+        ⠿
+      </button>
+      <button type="button" onClick={() => removeSkill(skill.id)} className="remove-btn">✕</button>
+      <input className="input-field flex-1" placeholder="Skill" value={skill.name} onChange={(e) => updateSkill(skill.id, { name: e.target.value })} />
+      <select className="input-field w-36" value={skill.level} onChange={(e) => updateSkill(skill.id, { level: e.target.value as Skill['level'] })}>
+        <option>Expert</option><option>Advanced</option><option>Intermediate</option><option>Beginner</option>
+      </select>
+    </div>
+  );
+}
 
 export default function SectionEditor({ type }: { type: SectionType }) {
   const store = useResumeStore();
@@ -291,47 +326,18 @@ export default function SectionEditor({ type }: { type: SectionType }) {
   }
 
   if (type === 'skills') {
+    const handleSkillDragEnd = ({ active, over }: DragEndEvent) => {
+      if (!over || active.id === over.id) return;
+      store.reorderSkills(String(active.id), String(over.id));
+    };
+
     return (
-      <div className="space-y-3">
-        {store.skills.map((skill) => (
-          <div key={skill.id} className="form-card flex gap-2 items-center">
-            <button
-              type="button"
-              title="Move down (bottom goes to top)"
-              className="absolute top-2 right-16 w-6 h-6 rounded-full text-xs transition-all duration-150 flex items-center justify-center text-slate-700 bg-slate-200 hover:bg-slate-300"
-              onClick={() => {
-                const currentIndex = store.skills.findIndex((item) => item.id === skill.id);
-                if (currentIndex === -1 || store.skills.length <= 1) return;
-                const targetIndex = currentIndex === store.skills.length - 1 ? 0 : currentIndex + 1;
-                const target = store.skills[targetIndex];
-                if (!target) return;
-                store.reorderSkills(skill.id, target.id);
-              }}
-            >
-              ↓
-            </button>
-            <button
-              type="button"
-              title="Move up (top goes to bottom)"
-              className="absolute top-2 right-9 w-6 h-6 rounded-full text-xs transition-all duration-150 flex items-center justify-center text-slate-700 bg-slate-200 hover:bg-slate-300"
-              onClick={() => {
-                const currentIndex = store.skills.findIndex((item) => item.id === skill.id);
-                if (currentIndex === -1 || store.skills.length <= 1) return;
-                const targetIndex = currentIndex === 0 ? store.skills.length - 1 : currentIndex - 1;
-                const target = store.skills[targetIndex];
-                if (!target) return;
-                store.reorderSkills(skill.id, target.id);
-              }}
-            >
-              ↑
-            </button>
-            <button onClick={() => store.removeSkill(skill.id)} className="remove-btn">✕</button>
-            <input className="input-field flex-1" placeholder="Skill" value={skill.name} onChange={(e) => store.updateSkill(skill.id, { name: e.target.value })} />
-            <select className="input-field w-36" value={skill.level} onChange={(e) => store.updateSkill(skill.id, { level: e.target.value as Skill['level'] })}>
-              <option>Expert</option><option>Advanced</option><option>Intermediate</option><option>Beginner</option>
-            </select>
-          </div>
-        ))}
+      <div className="space-y-3" onKeyDown={preventPanelKeyboardDrag}>
+        <DndContext collisionDetection={closestCenter} onDragEnd={handleSkillDragEnd}>
+          <SortableContext items={store.skills.map((skill) => skill.id)} strategy={verticalListSortingStrategy}>
+            {store.skills.map((skill) => <SortableSkillCard key={skill.id} skill={skill} />)}
+          </SortableContext>
+        </DndContext>
         <button onClick={store.addSkill} className="btn-add">+ Add Skill</button>
       </div>
     );
