@@ -89,7 +89,6 @@ function EditableText({
       style={style}
       data-placeholder={placeholder}
       onPointerDown={(event) => event.stopPropagation()}
-      onClick={(event) => event.stopPropagation()}
       onBlur={(event) => onChange(event.currentTarget.textContent?.replace(/\n+/g, ' ').trim() ?? '')}
     >
       {value}
