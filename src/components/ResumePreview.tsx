@@ -529,12 +529,12 @@ function ContactRow({
   };
 
   const items = [
-    <span key="email">{iconNode('email')}<EditableText value={personalInfo.email} placeholder="Email" onChange={(email) => updatePersonalInfo({ email })} /></span>,
-    <span key="phone">{iconNode('phone')}<EditableText value={personalInfo.phone} placeholder="Phone" onChange={(phone) => updatePersonalInfo({ phone })} /></span>,
-    <span key="location">{iconNode('location')}<EditableText value={personalInfo.location} placeholder="Location" onChange={(location) => updatePersonalInfo({ location })} /></span>,
-    <span key="linkedin" style={linkStyle}>{iconNode('linkedin')}<EditableText value={personalInfo.linkedin} placeholder="LinkedIn" onChange={(linkedin) => updatePersonalInfo({ linkedin })} /></span>,
-    <span key="website" style={linkStyle}>{iconNode('website')}<EditableText value={personalInfo.website} placeholder="Website" onChange={(website) => updatePersonalInfo({ website })} /></span>,
-  ];
+    personalInfo.email.trim() && <span key="email">{iconNode('email')}<EditableText value={personalInfo.email} placeholder="Email" onChange={(email) => updatePersonalInfo({ email })} /></span>,
+    personalInfo.phone.trim() && <span key="phone">{iconNode('phone')}<EditableText value={personalInfo.phone} placeholder="Phone" onChange={(phone) => updatePersonalInfo({ phone })} /></span>,
+    personalInfo.location.trim() && <span key="location">{iconNode('location')}<EditableText value={personalInfo.location} placeholder="Location" onChange={(location) => updatePersonalInfo({ location })} /></span>,
+    personalInfo.linkedin.trim() && <span key="linkedin" style={linkStyle}>{iconNode('linkedin')}<EditableText value={personalInfo.linkedin} placeholder="LinkedIn" onChange={(linkedin) => updatePersonalInfo({ linkedin })} /></span>,
+    personalInfo.website.trim() && <span key="website" style={linkStyle}>{iconNode('website')}<EditableText value={personalInfo.website} placeholder="Website" onChange={(website) => updatePersonalInfo({ website })} /></span>,
+  ].filter(Boolean);
 
   const row1 = items.slice(0, 3);
   const row2 = items.slice(3);
@@ -545,6 +545,8 @@ function ContactRow({
         ? "justify-end"
         : "justify-center";
   const rowClass = `flex w-full flex-wrap gap-3 ${justifyClass}${light ? " opacity-80" : " text-gray-600"}`;
+
+  if (!items.length) return null;
 
   return (
     <div className="mt-1">
@@ -916,7 +918,13 @@ export function PersonalHeader({
               {personalInfo.fullName && (
                 <h1 className="font-bold" style={{ fontSize: '1.3em' }}><EditableText value={personalInfo.fullName} placeholder="Your name" onChange={(fullName) => updatePersonalInfo({ fullName })} /></h1>
               )}
-              <div className="text-xs text-gray-600 flex gap-2 flex-wrap justify-end"><EditableText value={personalInfo.email} placeholder="Email" onChange={(email) => updatePersonalInfo({ email })} /><EditableText value={personalInfo.phone} placeholder="Phone" onChange={(phone) => updatePersonalInfo({ phone })} /><EditableText value={personalInfo.location} placeholder="Location" onChange={(location) => updatePersonalInfo({ location })} /></div>
+              {[personalInfo.email, personalInfo.phone, personalInfo.location].some((value) => value.trim()) && (
+                <div className="text-xs text-gray-600 flex gap-2 flex-wrap justify-end">
+                  {personalInfo.email.trim() && <EditableText value={personalInfo.email} placeholder="Email" onChange={(email) => updatePersonalInfo({ email })} />}
+                  {personalInfo.phone.trim() && <EditableText value={personalInfo.phone} placeholder="Phone" onChange={(phone) => updatePersonalInfo({ phone })} />}
+                  {personalInfo.location.trim() && <EditableText value={personalInfo.location} placeholder="Location" onChange={(location) => updatePersonalInfo({ location })} />}
+                </div>
+              )}
             </div>
             {personalInfo.summary && (
               <p className="mt-1 text-gray-600"><EditableText value={personalInfo.summary} placeholder="Professional summary" onChange={(summary) => updatePersonalInfo({ summary })} /></p>
