@@ -18,15 +18,8 @@ export function createResumeTransfer(resume: ResumeTransferData, name?: string):
     version: RESUME_TRANSFER_VERSION,
     exportedAt: new Date().toISOString(),
     ...(name?.trim() ? { name: name.trim() } : {}),
-    // Embedded image data makes an otherwise small sharing file unnecessarily large.
-    // Keep URL-based photos, but omit locally embedded photos from the transfer.
-    resume: {
-      ...resume,
-      photo: {
-        ...resume.photo,
-        url: resume.photo.url.startsWith('data:') ? '' : resume.photo.url,
-      },
-    },
+    // Keep the complete editable snapshot, including embedded profile-image data.
+    resume,
   };
 }
 

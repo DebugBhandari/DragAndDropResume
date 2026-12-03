@@ -233,7 +233,7 @@ export default function ResumeImportContent({ onImportingChange }: Props) {
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.12em]">Private AI import</p>
-          <p className="mt-1 text-xs opacity-75">Import a PDF with local extraction and optional AI enrichment, or open a compact Freesume JSON file to restore an editable résumé instantly. PDF files are deleted after extraction.</p>
+          <p className="mt-1 text-xs opacity-75">Import a PDF with local extraction and optional AI enrichment, or open a Freesume JSON file to restore a complete editable résumé, including its embedded profile image. PDF files are deleted after extraction.</p>
         </div>
         <label className={`resume-import-button shrink-0 ${status === 'uploading' ? 'pointer-events-none opacity-60' : ''}`}>
           {status === 'uploading' ? 'Importing…' : 'Import résumé'}
