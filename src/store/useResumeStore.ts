@@ -2,7 +2,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { v4 as uuidv4 } from 'uuid';
-import { ResumeData, Education, WorkExperience, Project, Language, Skill, Certificate, Award, Volunteer, Reference, Interest, PersonalInfo, ResumeSection, SectionType, LayoutType, StyleConfig, PhotoConfig, ColumnZone, LocaleCode, ResumeImportDraft, ResumeImportSelection, ResumeVersion } from '@/types/resume';
+import { ResumeData, Education, WorkExperience, Project, Language, Skill, Certificate, Award, Volunteer, Reference, Interest, PersonalInfo, ResumeSection, SectionType, LayoutType, StyleConfig, PhotoConfig, ColumnZone, LocaleCode, ResumeImportDraft, ResumeImportSelection, ResumeTransferData, ResumeVersion } from '@/types/resume';
 import { sortProjectsByDateDesc, sortWorkExperienceByDateDesc } from '@/utils/dateSort';
 import { getSectionLabel } from '@/utils/sectionTranslations';
 
@@ -1053,6 +1053,7 @@ interface ResumeStore extends ResumeData {
   replaceImportDraft: (draft: ResumeImportDraft, selection: ResumeImportSelection) => void;
   captureImportPreviewSnapshot: () => ResumeImportPreviewSnapshot;
   restoreImportPreviewSnapshot: (snapshot: ResumeImportPreviewSnapshot) => void;
+  replaceResumeSnapshot: (snapshot: ResumeTransferData) => void;
   resumeVersions: ResumeVersion[];
   saveResumeVersion: (name: string) => void;
   loadResumeVersion: (id: string) => void;
@@ -1268,6 +1269,7 @@ export const useResumeStore = create<ResumeStore>()(
         resumeVersions: state.resumeVersions.filter((version) => version.id !== id),
       })),
       restoreImportPreviewSnapshot: (snapshot) => set(() => structuredClone(snapshot)),
+      replaceResumeSnapshot: (snapshot) => set(() => structuredClone(snapshot)),
       replaceImportDraft: (draft, selection) => set((s) => {
         const importedSectionTypes: SectionType[] = [];
         if (selection.experience && draft.experience.length) importedSectionTypes.push('experience');

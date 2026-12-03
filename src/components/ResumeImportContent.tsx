@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { type ResumeImportPreviewSnapshot, useResumeStore } from '@/store/useResumeStore';
 import type { ResumeImportDraft, ResumeImportSelection } from '@/types/resume';
+import { parseResumeTransfer } from '@/utils/resumeTransfer';
 
 function formatElapsedTime(milliseconds: number) {
   const totalSeconds = Math.floor(milliseconds / 1_000);
@@ -16,7 +17,7 @@ type Props = {
 };
 
 export default function ResumeImportContent({ onImportingChange }: Props) {
-  const { replaceImportDraft, captureImportPreviewSnapshot, restoreImportPreviewSnapshot, saveResumeVersion } = useResumeStore();
+  const { replaceImportDraft, captureImportPreviewSnapshot, restoreImportPreviewSnapshot, replaceResumeSnapshot, saveResumeVersion } = useResumeStore();
   const [extractedDraft, setExtractedDraft] = useState<ResumeImportDraft | null>(null);
   const [enhancedDraft, setEnhancedDraft] = useState<ResumeImportDraft | null>(null);
   const [isEnhancedDraftReady, setIsEnhancedDraftReady] = useState(false);
@@ -67,10 +68,32 @@ export default function ResumeImportContent({ onImportingChange }: Props) {
     event.target.value = '';
     if (!file) return;
 
-    if (window.confirm('Save the current résumé as a version before importing this PDF?')) {
-      const suggestedName = `Before importing ${file.name.replace(/\.pdf$/i, '')}`;
+    const isJson = file.type === 'application/json' || /\.freesume\.json$|\.json$/i.test(file.name);
+    if (window.confirm(`Save the current résumé as a version before importing this ${isJson ? 'JSON file' : 'PDF'}?`)) {
+      const suggestedName = `Before importing ${file.name.replace(/\.(?:freesume\.)?json$|\.pdf$/i, '')}`;
       const versionName = window.prompt('Name this résumé version:', suggestedName);
       if (versionName?.trim()) saveResumeVersion(versionName);
+    }
+
+    if (isJson) {
+      try {
+        const transfer = parseResumeTransfer(JSON.parse(await file.text()));
+        if (!transfer) throw new Error('This is not a valid Freesume résumé JSON file.');
+        restoreImportPreview();
+        replaceResumeSnapshot(transfer.resume);
+        previewSnapshotRef.current = null;
+        setExtractedDraft(null);
+        setEnhancedDraft(null);
+        setIsEnhancedDraftReady(false);
+        setSelectedDraftSource('extracted');
+        setIsAiRefining(false);
+        setStatus('idle');
+        setMessage(`Loaded ${transfer.name || file.name} as an editable résumé.`);
+      } catch (error) {
+        setStatus('error');
+        setMessage(error instanceof Error ? error.message : 'Unable to read this résumé JSON file.');
+      }
+      return;
     }
 
     const importRun = importRunRef.current + 1;
@@ -210,11 +233,11 @@ export default function ResumeImportContent({ onImportingChange }: Props) {
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.12em]">Private AI import</p>
-          <p className="mt-1 text-xs opacity-75">Import a PDF. Option 1 converts it to Markdown with Docling and parses it locally; Option 2 enriches the same extract with Ollama. Files are deleted after extraction.</p>
+          <p className="mt-1 text-xs opacity-75">Import a PDF with local extraction and optional AI enrichment, or open a compact Freesume JSON file to restore an editable résumé instantly. PDF files are deleted after extraction.</p>
         </div>
         <label className={`resume-import-button shrink-0 ${status === 'uploading' ? 'pointer-events-none opacity-60' : ''}`}>
           {status === 'uploading' ? 'Importing…' : 'Import résumé'}
-          <input type="file" accept="application/pdf" className="sr-only" onChange={handleImport} disabled={status === 'uploading'} />
+          <input type="file" accept="application/pdf,application/json,.json,.freesume.json" className="sr-only" onChange={handleImport} disabled={status === 'uploading'} />
         </label>
       </div>
       {message && status !== 'uploading' && <p className={`mt-3 text-xs ${status === 'error' ? 'text-red-700' : 'opacity-80'}`}>{message}</p>}

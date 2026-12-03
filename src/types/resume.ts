@@ -182,6 +182,21 @@ export interface ResumeVersion {
   };
 }
 
+export interface ResumeTransferData extends ResumeData {
+  activeLocale: LocaleCode;
+  removedSections: SectionType[];
+  experienceManualOrder: boolean;
+  projectsManualOrder: boolean;
+}
+
+export interface ResumeTransferFile {
+  format: "freesume-resume";
+  version: 1;
+  exportedAt: string;
+  name?: string;
+  resume: ResumeTransferData;
+}
+
 export interface ResumeImportDraft {
   personalInfo: Partial<PersonalInfo>;
   photoDataUrl?: string;

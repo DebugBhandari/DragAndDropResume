@@ -6,7 +6,8 @@ import ResumeImportContent from '@/components/ResumeImportContent';
 import { LanguagePickerContent, LayoutPickerContent } from '@/components/ResumeSettingsControls';
 import StyleEditor from '@/components/StyleEditor';
 import { useResumeStore } from '@/store/useResumeStore';
-import type { ResumeData } from '@/types/resume';
+import type { ResumeData, ResumeTransferData } from '@/types/resume';
+import { createResumeTransfer } from '@/utils/resumeTransfer';
 
 const TAILOR_CHARACTER_LIMIT = 28_000;
 
@@ -47,6 +48,28 @@ export default function ResumeToolMenu({ onTailored, isTailoring, setIsTailoring
   function currentResume(): ResumeData {
     const { personalInfo, education, experience, projects, languages, skills, certificates, awards, volunteer, references, interests, sectionOrder, layout, style, photo } = store;
     return { personalInfo, education, experience, projects, languages, skills, certificates, awards, volunteer, references, interests, sectionOrder, layout, style, photo };
+  }
+
+  function currentTransferResume(): ResumeTransferData {
+    const resume = currentResume();
+    return {
+      ...resume,
+      activeLocale: store.activeLocale,
+      removedSections: store.removedSections,
+      experienceManualOrder: store.experienceManualOrder,
+      projectsManualOrder: store.projectsManualOrder,
+    };
+  }
+
+  function downloadResumeJson() {
+    const compactName = String(store.personalInfo.fullName ?? '').trim().replace(/[^\p{L}\p{N}_-]+/gu, '-').replace(/^-+|-+$/g, '') || 'resume';
+    const transfer = createResumeTransfer(currentTransferResume(), store.personalInfo.fullName || undefined);
+    const url = URL.createObjectURL(new Blob([JSON.stringify(transfer)], { type: 'application/json' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${compactName}.freesume.json`;
+    link.click();
+    URL.revokeObjectURL(url);
   }
 
   function resumeForTailoring(resume: ResumeData): ResumeData {
@@ -123,8 +146,9 @@ export default function ResumeToolMenu({ onTailored, isTailoring, setIsTailoring
       <details className="career-tool-menu-item" onToggle={closeOtherToolMenus}>
         <summary aria-label="Saved résumés" title="Saved résumés"><span className="career-tool-icon" aria-hidden="true">▣</span><span className="career-tool-label">Versions</span><span className="resume-version-count" aria-label={`${store.resumeVersions.length} saved résumés`}>{store.resumeVersions.length}</span></summary>
         <div className="career-tool-menu-content space-y-3">
-          <div><p className="career-kicker">Saved résumés</p><p className="mt-1 text-sm opacity-75">Save the current page, switch versions, or delete copies stored in this browser.</p></div>
+          <div><p className="career-kicker">Saved résumés</p><p className="mt-1 text-sm opacity-75">Save the current page, switch versions, or download a compact JSON file to share and reopen this editable résumé.</p></div>
           <div className="resume-version-save-grid"><input className="input-field" value={versionName} onChange={(event) => setVersionName(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter' && versionName.trim()) { store.saveResumeVersion(versionName); setVersionName(''); } }} placeholder="Name this résumé version" /><button type="button" className="resume-version-load" disabled={!versionName.trim()} onClick={() => { store.saveResumeVersion(versionName); setVersionName(''); }}>Save current</button></div>
+          <button type="button" className="resume-version-load w-full" onClick={downloadResumeJson}>Download editable JSON</button>
           {store.resumeVersions.length === 0 ? <p className="resume-version-empty text-sm">No saved résumés yet.</p> : <div className="space-y-2">{store.resumeVersions.map((version) => <div className="resume-version-item" key={version.id}><div className="min-w-0"><p className="truncate text-sm font-semibold">{version.name}</p><p className="mt-0.5 text-xs opacity-70">Saved {formatSavedAt(version.savedAt)}</p></div><div className="flex shrink-0 gap-2"><button type="button" className="resume-version-load" onClick={() => store.loadResumeVersion(version.id)}>Open</button><button type="button" className="resume-version-delete" onClick={() => store.deleteResumeVersion(version.id)}>Delete</button></div></div>)}</div>}
         </div>
       </details>
