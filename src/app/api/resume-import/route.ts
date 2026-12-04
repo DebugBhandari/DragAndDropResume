@@ -212,7 +212,23 @@ function dateRange(value: string) {
   return { startDate: match?.[1] ?? '', endDate: match?.[2] ?? '' };
 }
 function descriptionLines(lines: string[]) {
-  return lines.filter((line) => isBulletLine(line) || (!isTitleLike(line) && line.length >= 20)).map((line) => line.replace(/^[•·▪◦*\-–—]\s*/, '').trim()).filter(Boolean).slice(0, 8);
+  const bullets: string[] = [];
+  for (const line of lines) {
+    const explicitBullet = isBulletLine(line);
+    const value = line.replace(/^[•·▪◦*\-–—]\s*/, '').trim();
+    if (!value || DATE_RANGE_PATTERN.test(value) || (isTitleLike(value) && !explicitBullet)) continue;
+
+    // Native PDF extraction often drops list glyphs and wraps one visual list item
+    // onto consecutive lines. Preserve each detail and join only obvious soft wraps.
+    const previous = bullets[bullets.length - 1];
+    const continuesPrevious = !explicitBullet
+      && Boolean(previous)
+      && !/[.!?:;]$/.test(previous)
+      && /^[a-z(\[]/.test(value);
+    if (continuesPrevious) bullets[bullets.length - 1] = `${previous} ${value}`;
+    else bullets.push(value);
+  }
+  return bullets.filter((line, index, values) => line.length > 2 && values.indexOf(line) === index).slice(0, 12);
 }
 function titleParts(value: string) { return value.split(/\s*[|]\s*|\s+[–—]\s+|\s+-\s+/).map((part) => part.trim()).filter(Boolean); }
 function languageProficiency(value: string) {
@@ -358,10 +374,11 @@ function inferDraftFromText(rawText: string): ResumeImportDraft {
       else if (current) sections[current].push(line);
     }
   }
-  draft.personalInfo.summary = sections.summary.join(' ').slice(0, 1200);
-  // Do not treat arbitrary text before the first section as a professional summary.
-  // That range often contains the title, contact/header details, or a multi-column
-  // extraction artifact, which otherwise ends up rendered inside the résumé header.
+  const headerSummary = headerLines(lines)
+    .filter((line) => line !== fullName && !isContactLine(line) && !isHeading(line, ['summary', 'experience', 'education', 'skills', 'languages']))
+    .filter((line) => line.length >= 50 && /[A-Za-z]{3}/.test(line))
+    .join(' ');
+  draft.personalInfo.summary = (sections.summary.join(' ') || headerSummary).slice(0, 1200);
   const toolLines = lines.filter((line) => /^\s*(?:[-*]\s*)?(?:tools?|technologies|tech(?:nology)?\s*stack|frameworks?|libraries|platforms?|databases?)\s*:/i.test(line));
   draft.skills = [...skillNames([...sections.skills, ...toolLines]), ...inferTechnicalSkills(normalizedText)]
     .filter((skill, index, skills) => skills.findIndex((candidate) => candidate.name.toLowerCase() === skill.name.toLowerCase()) === index)
@@ -424,7 +441,7 @@ function normalizeStreamRecord(value: unknown): StreamRecord[] {
   const raw = value as Record<string, unknown>;
   const row = canonicalizeStreamItem(raw) as Record<string, unknown>;
   const declaredType = text(raw.type ?? raw.section ?? raw.category, 40).toLowerCase().replace(/[^a-z]/g, '');
-  const typeAliases: Record<string, StreamRecordType> = { experience: 'experience', workexperience: 'experience', workhistory: 'experience', employment: 'experience', project: 'projects', projects: 'projects', education: 'education', skill: 'skills', skills: 'skills', language: 'languages', languages: 'languages', certificate: 'certificates', certificates: 'certificates', certification: 'certificates', certifications: 'certificates' };
+  const typeAliases: Record<string, StreamRecordType> = { personalinfo: 'personalInfo', personaldetails: 'personalInfo', profile: 'personalInfo', summary: 'personalInfo', experience: 'experience', workexperience: 'experience', workhistory: 'experience', employment: 'experience', project: 'projects', projects: 'projects', education: 'education', skill: 'skills', skills: 'skills', language: 'languages', languages: 'languages', certificate: 'certificates', certificates: 'certificates', certification: 'certificates', certifications: 'certificates' };
   if (typeAliases[declaredType]) {
     const item = canonicalizeStreamItem(raw.item ?? raw.data ?? raw);
     return [{ type: typeAliases[declaredType] === 'projects' && isWorkExperienceItem(item) ? 'experience' : typeAliases[declaredType], item }];
@@ -470,7 +487,15 @@ function applyStreamRecord(draft: ResumeImportDraft, record: StreamRecord) {
   const item = parsed[0];
   if (!item) return false;
   const key = recordKey(section, item as Record<string, unknown>);
-  if (!key || draft[section].some((existing) => recordKey(section, existing as Record<string, unknown>) === key)) return false;
+  if (!key) return false;
+  const existingIndex = draft[section].findIndex((existing) => recordKey(section, existing as Record<string, unknown>) === key);
+  if (existingIndex >= 0) {
+    const existing = draft[section][existingIndex] as Record<string, unknown>;
+    const merged = { ...existing, ...Object.fromEntries(Object.entries(item as Record<string, unknown>).filter(([, value]) => Array.isArray(value) ? value.length > 0 : Boolean(value))) };
+    const changed = JSON.stringify(existing) !== JSON.stringify(merged);
+    if (changed) draft[section] = draft[section].map((candidate, index) => index === existingIndex ? merged : candidate) as never;
+    return changed;
+  }
   draft[section] = [...draft[section], item] as never;
   return true;
 }
@@ -503,7 +528,7 @@ async function streamDraftWithAi(extractedText: string, onRecord: (record: Strea
     const response = await fetch(`${process.env.OLLAMA_BASE_URL ?? 'http://127.0.0.1:11434'}/api/chat`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(285_000),
       body: JSON.stringify({ model: process.env.OLLAMA_RESUME_MODEL ?? 'qwen2.5:1.5b', stream: true, think: false, options: { temperature: 0, num_ctx: 8192, num_predict: 1350 }, messages: [
-        { role: 'system', content: 'Extract only work experience and projects. JSON objects only. Every object MUST include type: "experience" or "projects". Experience: {"type":"experience","item":{"company":"","position":"","startDate":"","endDate":"","descriptionBullets":[]}}. Project: {"type":"projects","item":{"name":"","completionDate":"","technologies":"","link":"","descriptionBullets":[]}}. One object per source entry. Use projects only for explicitly named project/portfolio entries; never classify a project as experience. Split each paragraph into 2–5 short factual bullets. Do not invent facts.' },
+        { role: 'system', content: 'Extract résumé details as JSON objects only. First emit one {"type":"personalInfo","item":{"fullName":"","email":"","phone":"","location":"","linkedin":"","website":"","summary":""}} record when those details are present. Then emit one object per work experience or project. Experience: {"type":"experience","item":{"company":"","position":"","startDate":"","endDate":"","descriptionBullets":[]}}. Project: {"type":"projects","item":{"name":"","completionDate":"","technologies":"","link":"","descriptionBullets":[]}}. Use projects only for explicitly named project/portfolio entries; never classify a project as experience. Preserve every factual detail. Split each work/project detail into 2–5 short factual bullets. Do not invent facts.' },
         { role: 'user', content: compactTextForAi(extractedText) },
       ] }),
     });
