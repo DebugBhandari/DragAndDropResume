@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { type ResumeImportPreviewSnapshot, useResumeStore } from '@/store/useResumeStore';
 import type { ResumeImportDraft, ResumeImportSelection } from '@/types/resume';
-import { parseResumeTransfer } from '@/utils/resumeTransfer';
+import { getResumeTransferSnapshot, parseResumeTransfer } from '@/utils/resumeTransfer';
 
 function formatElapsedTime(milliseconds: number) {
   const totalSeconds = Math.floor(milliseconds / 1_000);
@@ -80,7 +80,7 @@ export default function ResumeImportContent({ onImportingChange }: Props) {
         const transfer = parseResumeTransfer(JSON.parse(await file.text()));
         if (!transfer) throw new Error('This is not a valid Freesume résumé JSON file.');
         restoreImportPreview();
-        replaceResumeSnapshot(transfer.resume);
+        replaceResumeSnapshot(getResumeTransferSnapshot(transfer));
         previewSnapshotRef.current = null;
         setExtractedDraft(null);
         setEnhancedDraft(null);

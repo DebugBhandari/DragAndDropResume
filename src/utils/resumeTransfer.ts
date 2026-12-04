@@ -12,14 +12,26 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 }
 
+function splitEmbeddedProfileImage(value: string) {
+  const match = value.match(/^data:(image\/[a-z0-9.+-]+);base64,([a-z0-9+/=\s]+)$/i);
+  if (!match) return null;
+  return { mimeType: match[1], base64: match[2].replace(/\s/g, '') };
+}
+
 export function createResumeTransfer(resume: ResumeTransferData, name?: string): ResumeTransferFile {
+  const profileImage = splitEmbeddedProfileImage(resume.photo.url);
   return {
     format: RESUME_TRANSFER_FORMAT,
     version: RESUME_TRANSFER_VERSION,
     exportedAt: new Date().toISOString(),
     ...(name?.trim() ? { name: name.trim() } : {}),
-    // Keep the complete editable snapshot, including embedded profile-image data.
-    resume,
+    ...(profileImage ? { profileImage } : {}),
+    // Store photo bytes independently so the image survives a JSON round-trip
+    // without mixing a large data URL into display configuration.
+    resume: profileImage ? {
+      ...resume,
+      photo: { ...resume.photo, url: '' },
+    } : resume,
   };
 }
 
@@ -30,6 +42,21 @@ export function parseResumeTransfer(value: unknown): ResumeTransferFile | null {
   if (typeof resume.layout !== 'string' || typeof resume.activeLocale !== 'string') return null;
   if (typeof resume.experienceManualOrder !== 'boolean' || typeof resume.projectsManualOrder !== 'boolean') return null;
   if (!resumeArrayKeys.every((key) => Array.isArray(resume[key]))) return null;
+  if ('profileImage' in value) {
+    if (!isRecord(value.profileImage) || typeof value.profileImage.mimeType !== 'string' || typeof value.profileImage.base64 !== 'string') return null;
+    if (!/^image\/[a-z0-9.+-]+$/i.test(value.profileImage.mimeType) || !/^[a-z0-9+/=]+$/i.test(value.profileImage.base64)) return null;
+  }
 
   return value as unknown as ResumeTransferFile;
+}
+
+export function getResumeTransferSnapshot(transfer: ResumeTransferFile): ResumeTransferData {
+  if (!transfer.profileImage) return transfer.resume;
+  return {
+    ...transfer.resume,
+    photo: {
+      ...transfer.resume.photo,
+      url: `data:${transfer.profileImage.mimeType};base64,${transfer.profileImage.base64}`,
+    },
+  };
 }

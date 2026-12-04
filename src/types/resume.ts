@@ -194,6 +194,10 @@ export interface ResumeTransferFile {
   version: 1;
   exportedAt: string;
   name?: string;
+  profileImage?: {
+    mimeType: string;
+    base64: string;
+  };
   resume: ResumeTransferData;
 }
 
