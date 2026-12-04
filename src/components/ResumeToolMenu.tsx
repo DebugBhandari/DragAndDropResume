@@ -61,9 +61,9 @@ export default function ResumeToolMenu({ onTailored, isTailoring, setIsTailoring
     };
   }
 
-  function downloadResumeJson() {
+  async function downloadResumeJson() {
     const compactName = String(store.personalInfo.fullName ?? '').trim().replace(/[^\p{L}\p{N}_-]+/gu, '-').replace(/^-+|-+$/g, '') || 'resume';
-    const transfer = createResumeTransfer(currentTransferResume(), store.personalInfo.fullName || undefined);
+    const transfer = await createResumeTransfer(currentTransferResume(), store.personalInfo.fullName || undefined);
     const url = URL.createObjectURL(new Blob([JSON.stringify(transfer)], { type: 'application/json' }));
     const link = document.createElement('a');
     link.href = url;

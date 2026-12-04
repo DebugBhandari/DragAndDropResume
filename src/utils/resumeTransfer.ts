@@ -18,8 +18,29 @@ function splitEmbeddedProfileImage(value: string) {
   return { mimeType: match[1], base64: match[2].replace(/\s/g, '') };
 }
 
-export function createResumeTransfer(resume: ResumeTransferData, name?: string): ResumeTransferFile {
-  const profileImage = splitEmbeddedProfileImage(resume.photo.url);
+async function encodeProfileImage(value: string) {
+  const embeddedImage = splitEmbeddedProfileImage(value);
+  if (embeddedImage || !value) return embeddedImage;
+
+  try {
+    const response = await fetch(value);
+    if (!response.ok) return null;
+    const image = await response.blob();
+    if (!image.type.startsWith('image/')) return null;
+    const dataUrl = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(image);
+    });
+    return splitEmbeddedProfileImage(dataUrl);
+  } catch {
+    return null;
+  }
+}
+
+export async function createResumeTransfer(resume: ResumeTransferData, name?: string): Promise<ResumeTransferFile> {
+  const profileImage = await encodeProfileImage(resume.photo.url);
   return {
     format: RESUME_TRANSFER_FORMAT,
     version: RESUME_TRANSFER_VERSION,
