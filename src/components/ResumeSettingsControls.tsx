@@ -30,15 +30,17 @@ export function LayoutPickerContent() {
     { type: "two-column", name: ui.layoutTwoColumn },
   ];
   return (
-    <div className="space-y-3">
-      <div className="grid grid-cols-2 gap-2">
+    <div className="resume-settings-stack">
+      <section className="resume-setting-card">
+        <div className="resume-setting-card-heading"><div><p className="career-kicker">Template</p><h3>Choose a document layout</h3></div><span className="resume-setting-value">{layouts.find((item) => item.type === layout)?.name}</span></div>
+      <div className="resume-layout-grid">
         {layouts.map((l) => (
           <button
             key={l.type}
             onClick={() => setLayout(l.type)}
-            className={`p-2 border-2 rounded text-left transition ${layout === l.type ? "border-blue-500 bg-blue-50" : "border-gray-200 hover:border-gray-400"}`}
+            className={`resume-layout-option ${layout === l.type ? "resume-layout-option-active" : ""}`}
           >
-            <div className="w-full h-12 rounded border border-gray-200 p-1 flex flex-col gap-0.5">
+            <div className="resume-layout-thumbnail">
               {l.type === "classic" && (
                 <>
                   <div
@@ -76,50 +78,20 @@ export function LayoutPickerContent() {
                 </div>
               )}
             </div>
-            <div className="text-xs font-medium mt-1">{l.name}</div>
+            <div className="resume-layout-option-label">{l.name}</div>
           </button>
         ))}
       </div>
+      </section>
       {layout === "two-column" && (
-        <div className="space-y-3">
+        <section className="resume-setting-card space-y-4">
+          <div className="resume-setting-card-heading"><div><p className="career-kicker">Columns</p><h3>Sidebar settings</h3></div></div>
+          <label className="resume-range-control"><span>{ui.sidebarWidth}<output>{style.sidebarWidth}%</output></span><input type="range" min={20} max={50} value={style.sidebarWidth} onChange={(e) => setStyle({ sidebarWidth: +e.target.value })} /><small className="flex justify-between"><span>{ui.narrow}</span><span>{ui.wide}</span></small></label>
           <div>
-          <label className="text-xs font-medium text-gray-600 block mb-1">
-            {ui.sidebarWidth}: {style.sidebarWidth}%
-          </label>
-          <input
-            type="range"
-            min={20}
-            max={50}
-            value={style.sidebarWidth}
-            onChange={(e) => setStyle({ sidebarWidth: +e.target.value })}
-            className="w-full"
-          />
-          <div className="flex justify-between text-[10px] text-gray-400">
-            <span>{ui.narrow}</span>
-            <span>{ui.wide}</span>
+            <label className="text-xs font-bold">{ui.styleSidebarColor}</label>
+            <div className="mt-2 flex flex-wrap gap-2">{PRESET_SIDEBAR_COLORS.map((color) => <button key={color} type="button" onClick={() => setStyle({ sidebarColor: color })} className={`resume-color-swatch ${style.sidebarColor === color ? "resume-color-swatch-active" : ""}`} style={{ background: color }} />)}<input type="color" value={style.sidebarColor} onChange={(e) => setStyle({ sidebarColor: e.target.value })} className="h-7 w-7 cursor-pointer rounded-full border-0 bg-transparent p-0" /></div>
           </div>
-          </div>
-          <div>
-            <label className="text-xs font-medium text-gray-600 block mb-1">{ui.styleSidebarColor}</label>
-            <div className="flex gap-1.5 flex-wrap items-center">
-              {PRESET_SIDEBAR_COLORS.map((color) => (
-                <button
-                  key={color}
-                  type="button"
-                  onClick={() => setStyle({ sidebarColor: color })}
-                  className={`w-6 h-6 rounded-full border-2 transition ${style.sidebarColor === color ? "border-gray-800 scale-110" : "border-transparent"}`}
-                  style={{ background: color }}
-                />
-              ))}
-              <input
-                type="color"
-                value={style.sidebarColor}
-                onChange={(e) => setStyle({ sidebarColor: e.target.value })}
-                className="w-6 h-6 rounded cursor-pointer border-0 p-0"
-              />
-            </div>
-          </div>
-        </div>
+        </section>
       )}
     </div>
   );
@@ -130,23 +102,17 @@ export function LanguagePickerContent() {
   const ui = getUiText(activeLocale);
 
   return (
-    <div className="space-y-2">
-      <p className="text-xs text-gray-500">
-        {ui.chooseLanguageProfile}
-      </p>
-      <div className="flex flex-wrap gap-2">
+    <section className="resume-setting-card">
+      <div className="resume-setting-card-heading"><div><p className="career-kicker">Locale</p><h3>Language profile</h3></div><span className="resume-setting-value">{LOCALE_OPTIONS.find((option) => option.code === activeLocale)?.label}</span></div>
+      <p className="mb-3 text-xs opacity-70">{ui.chooseLanguageProfile}</p>
+      <div className="resume-language-grid">
         {LOCALE_OPTIONS.map((localeOption) => {
           const checked = activeLocale === localeOption.code;
           return (
             <label
               key={localeOption.code}
-              className={`relative inline-flex items-center justify-center rounded-full cursor-pointer transition ${
-                checked
-                  ? "ring-2 ring-offset-1"
-                  : "opacity-80 hover:opacity-100"
-              }`}
-              style={checked ? { boxShadow: `0 0 0 2px ${style.accentColor}` } : undefined}
-              title={localeOption.label}
+              className={`resume-language-option ${checked ? "resume-language-option-active" : ""}`}
+              style={checked ? { borderColor: style.accentColor, boxShadow: `0 0 0 2px color-mix(in srgb, ${style.accentColor} 30%, transparent)` } : undefined}
             >
               <input
                 type="radio"
@@ -156,12 +122,12 @@ export function LanguagePickerContent() {
                 onChange={() => setLocale(localeOption.code)}
                 className="sr-only"
               />
-              <span className="text-2xl leading-none">{localeOption.flag}</span>
+              <span className="text-lg leading-none">{localeOption.flag}</span><span>{localeOption.label}</span>
             </label>
           );
         })}
       </div>
-    </div>
+    </section>
   );
 }
 
