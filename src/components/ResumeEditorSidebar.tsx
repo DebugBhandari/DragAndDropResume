@@ -28,9 +28,27 @@ export default function ResumeEditorSidebar() {
   return (
     <aside className="resume-input-sidebar studio-editor print:hidden" aria-label="Résumé input editor">
       <div className="resume-input-sidebar-heading">
-        <p className="career-kicker">Résumé editor</p>
-        <p className="mt-1 text-xs opacity-70">Use these full fields or edit directly in the preview.</p>
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p className="career-kicker">Résumé editor</p>
+            <h2 className="mt-1 text-base font-bold">Document details</h2>
+          </div>
+          <span className="studio-count-chip" title="Visible résumé sections">{sectionOrder.length} sections</span>
+        </div>
+        <p className="mt-2 text-xs opacity-70">Use these full fields or edit directly in the preview. Your changes save automatically in this browser.</p>
       </div>
+      {availableSections.length > 0 && (
+        <div className="resume-quick-add" aria-label="Quick add résumé sections">
+          <p className="career-field-label">Quick add</p>
+          <div className="flex flex-wrap gap-1.5">
+            {availableSections.slice(0, 4).map((type) => (
+              <button key={type} type="button" className="studio-quick-action" onClick={() => addSectionToResume(type)}>
+                <span aria-hidden="true">+</span> {getSectionLabel(activeLocale, type)}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       <div className="resume-input-sidebar-panels">
         <CollapsiblePanel title="Personal details" persistId="panel-header">
           <PersonalInfoContent />

@@ -26,15 +26,15 @@ export default function CollapsiblePanel({ title, children, defaultOpen = true, 
   };
 
   return (
-    <div className="w-full">
-      <button type="button" onClick={toggle} className="w-full flex items-center justify-between p-4 text-left">
-        <h3 className="font-semibold text-lg truncate">{title}</h3>
+    <div className={`studio-control-panel w-full ${isOpen ? 'studio-control-panel-open' : ''}`}>
+      <button type="button" onClick={toggle} className="studio-control-panel-trigger w-full flex items-center justify-between text-left">
+        <h3 className="font-semibold truncate">{title}</h3>
         <div className="ml-3 flex items-center gap-2 shrink-0">
           {rightAdornment && <span>{rightAdornment}</span>}
-          <span className={`text-gray-400 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}>▾</span>
+          <span className={`studio-control-panel-chevron transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}>⌄</span>
         </div>
       </button>
-      {isOpen && <div className="px-4 pb-4">{children}</div>}
+      {isOpen && <div className="studio-control-panel-body">{children}</div>}
     </div>
   );
 }

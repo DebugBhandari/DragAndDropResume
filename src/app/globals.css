@@ -472,6 +472,76 @@
   .tracking-input { width: 100%; min-width: 0; padding: .48rem .55rem; border: 1px solid transparent; border-radius: .45rem; color: var(--form-text); background: transparent; font-size: .8rem; line-height: 1.3; }
   .tracking-input:hover, .tracking-input:focus { border-color: var(--form-border); outline: none; background: color-mix(in srgb, var(--form-surface-strong) 68%, transparent); }
   .tracking-empty { padding: 2.5rem !important; color: var(--form-muted); text-align: center; }
+
+  /* Shared studio control deck: resume, cover letter, and tracking. */
+  .studio-document-status { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; color: var(--studio-muted); font-size: .72rem; font-weight: 700; }
+  .studio-document-status span { display: inline-flex; align-items: center; min-height: 1.9rem; padding: .35rem .6rem; border: 1px solid var(--studio-line); border-radius: 999px; background: color-mix(in srgb, var(--studio-surface) 84%, transparent); }
+  .studio-document-status b { margin-right: .25rem; color: var(--studio-text); }
+  .studio-count-chip { display: inline-flex; align-items: center; min-height: 1.75rem; padding: .25rem .5rem; border: 1px solid color-mix(in srgb, var(--yellow-green) 72%, var(--studio-line)); border-radius: 999px; color: var(--studio-text); background: color-mix(in srgb, var(--yellow-green) 24%, var(--studio-surface)); font-size: .66rem; font-weight: 800; white-space: nowrap; }
+  .resume-input-sidebar-heading { padding: 1rem 1rem .8rem; border-bottom: 1px solid var(--studio-line); }
+  .resume-quick-add { margin: .8rem 1rem; padding: .7rem; border: 1px solid var(--studio-line); border-radius: .9rem; background: color-mix(in srgb, var(--studio-surface-strong) 72%, transparent); }
+  .studio-quick-action { display: inline-flex; align-items: center; gap: .25rem; min-height: 1.8rem; padding: .3rem .5rem; border: 1px solid var(--studio-line); border-radius: .5rem; color: var(--studio-text); background: color-mix(in srgb, var(--studio-surface) 90%, transparent); font-size: .67rem; font-weight: 800; transition: transform 150ms ease, border-color 150ms ease, background 150ms ease; }
+  .studio-quick-action:hover { border-color: var(--sage-green); background: color-mix(in srgb, var(--yellow-green) 23%, var(--studio-surface)); transform: translateY(-1px); }
+  .studio-control-panel { border-bottom: 1px solid var(--studio-line); }
+  .studio-control-panel-open { background: color-mix(in srgb, var(--studio-surface-strong) 56%, transparent); }
+  .studio-control-panel-trigger { min-height: 3.3rem; padding: .8rem 1rem; color: var(--studio-text); font-size: .86rem; transition: background 150ms ease; }
+  .studio-control-panel-trigger:hover { background: color-mix(in srgb, var(--yellow-green) 12%, transparent); }
+  .studio-control-panel-chevron { color: var(--studio-muted); font-size: 1.1rem; line-height: 1; }
+  .studio-control-panel-body { padding: 0 1rem 1rem; }
+  .career-tool-menu { backdrop-filter: blur(16px); }
+  .career-tool-menu-item > summary, .career-clear-button { box-shadow: 0 5px 14px -12px var(--studio-shadow, rgba(28,45,32,.62)); transition: transform 150ms ease, border-color 150ms ease, background 150ms ease; }
+  .career-tool-menu-item > summary:hover { border-color: var(--sage-green); transform: translateY(-1px); }
+  .career-tool-menu-content { backdrop-filter: blur(20px); }
+  .career-panel { position: relative; overflow: hidden; }
+  .career-panel::before { position: absolute; top: 0; left: 0; width: 100%; height: 2px; content: ''; opacity: .8; background: linear-gradient(90deg, var(--yellow-green), transparent 65%); }
+
+  .tracking-hero { padding: clamp(1.2rem, 3vw, 2rem); background: linear-gradient(135deg, color-mix(in srgb, var(--yellow-green) 24%, var(--studio-surface)), color-mix(in srgb, var(--studio-surface) 88%, transparent)); }
+  .tracking-stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .65rem; }
+  .tracking-stat-grid > div { display: grid; gap: .15rem; min-height: 5.1rem; padding: .8rem; border: 1px solid var(--studio-line); border-radius: .85rem; background: color-mix(in srgb, var(--studio-surface) 84%, transparent); }
+  .tracking-stat-grid span { color: var(--studio-muted); font-size: .68rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+  .tracking-stat-grid strong { align-self: end; color: var(--studio-text); font-size: 1.65rem; line-height: 1; }
+  .tracking-controls { display: flex; align-items: center; gap: .75rem; }
+  .tracking-search { display: flex; flex: 1; align-items: center; gap: .5rem; min-width: 0; padding: .15rem .75rem; border: 1px solid var(--studio-line); border-radius: .75rem; background: color-mix(in srgb, var(--studio-surface) 88%, transparent); }
+  .tracking-search span { color: var(--studio-muted); font-size: 1.1rem; }
+  .tracking-search input { width: 100%; min-width: 0; border: 0; outline: 0; color: var(--studio-text); background: transparent; font-size: .86rem; }
+  .tracking-sort { display: inline-flex; align-items: center; gap: .45rem; color: var(--studio-muted); font-size: .72rem; font-weight: 800; white-space: nowrap; }
+  .tracking-sort select { min-height: 2.3rem; padding: .35rem .55rem; border: 1px solid var(--studio-line); border-radius: .6rem; color: var(--studio-text); background: var(--studio-surface); font-weight: 700; }
+  .tracking-filter-row { display: flex; flex-wrap: wrap; gap: .45rem; }
+  .tracking-filter { display: inline-flex; align-items: center; gap: .4rem; min-height: 2rem; padding: .35rem .6rem; border: 1px solid var(--studio-line); border-radius: 999px; color: var(--studio-muted); background: color-mix(in srgb, var(--studio-surface) 78%, transparent); font-size: .7rem; font-weight: 800; transition: transform 150ms ease, border-color 150ms ease, background 150ms ease; }
+  .tracking-filter b { display: inline-grid; min-width: 1.15rem; height: 1.15rem; place-items: center; border-radius: 999px; color: var(--studio-text); background: color-mix(in srgb, var(--studio-surface-strong) 84%, transparent); font-size: .63rem; }
+  .tracking-filter:hover { border-color: var(--sage-green); transform: translateY(-1px); }
+  .tracking-filter-active { border-color: var(--hunter-green); color: #18351f; background: var(--yellow-green); }
+  .tracking-filter-active b { background: color-mix(in srgb, #fff 55%, transparent); }
+  .tracking-list { display: grid; gap: .8rem; }
+  .tracking-application-card { position: relative; display: grid; grid-template-columns: minmax(14rem, .85fr) minmax(0, 1.15fr) auto; gap: 1rem; padding: 1rem; border: 1px solid var(--studio-line); border-radius: 1rem; color: var(--studio-text); background: color-mix(in srgb, var(--studio-surface) 90%, transparent); box-shadow: 0 16px 30px -30px var(--studio-shadow, rgba(28,45,32,.65)); transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease; }
+  .tracking-application-card:hover { border-color: color-mix(in srgb, var(--sage-green) 62%, var(--studio-line)); box-shadow: 0 18px 34px -27px var(--studio-shadow, rgba(28,45,32,.7)); transform: translateY(-1px); }
+  .tracking-card-main { min-width: 0; }
+  .tracking-card-heading { display: grid; gap: .2rem; }
+  .tracking-title-input, .tracking-role-input { width: 100%; min-width: 0; border: 0; outline: 0; color: var(--studio-text); background: transparent; }
+  .tracking-title-input { font-size: 1rem; font-weight: 850; }
+  .tracking-role-input { color: var(--studio-muted); font-size: .8rem; font-weight: 650; }
+  .tracking-card-meta { display: flex; flex-wrap: wrap; align-items: end; gap: .45rem .7rem; margin-top: .8rem; }
+  .tracking-card-meta label, .tracking-card-fields label { display: grid; gap: .25rem; color: var(--studio-muted); font-size: .62rem; font-weight: 850; letter-spacing: .04em; text-transform: uppercase; }
+  .tracking-card-meta select, .tracking-card-meta input, .tracking-card-fields input, .tracking-card-fields textarea { min-width: 0; border: 1px solid var(--studio-line); border-radius: .55rem; outline: 0; color: var(--studio-text); background: color-mix(in srgb, var(--studio-surface-strong) 70%, transparent); font-size: .78rem; font-weight: 650; text-transform: none; }
+  .tracking-card-meta select, .tracking-card-meta input, .tracking-card-fields input { min-height: 2rem; padding: .35rem .5rem; }
+  .tracking-card-fields textarea { width: 100%; padding: .45rem .5rem; resize: vertical; }
+  .tracking-card-meta input { max-width: 8.6rem; }
+  .tracking-status-select { font-weight: 850 !important; }
+  .tracking-status-interview, .tracking-status-second-interview { border-color: color-mix(in srgb, #2563eb 55%, var(--studio-line)) !important; color: #2563eb !important; }
+  .tracking-status-offer, .tracking-status-successful { border-color: color-mix(in srgb, #059669 55%, var(--studio-line)) !important; color: #047857 !important; }
+  .tracking-status-rejected, .tracking-status-withdrawn { border-color: color-mix(in srgb, var(--blushed-brick) 55%, var(--studio-line)) !important; color: #a23c40 !important; }
+  .tracking-updated { color: var(--studio-muted); font-size: .63rem; font-weight: 700; }
+  .tracking-card-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; align-content: start; }
+  .tracking-notes-field { grid-column: 1 / -1; }
+  .tracking-delete { align-self: start; display: grid; width: 2rem; height: 2rem; place-items: center; border: 1px solid color-mix(in srgb, var(--blushed-brick) 54%, var(--studio-line)); border-radius: .6rem; color: #a23c40; background: transparent; font-size: 1.1rem; transition: color 150ms ease, background 150ms ease, transform 150ms ease; }
+  .tracking-delete:hover { color: white; background: var(--blushed-brick); transform: translateY(-1px); }
+  .tracking-empty-card { display: grid; justify-items: center; gap: .65rem; padding: 3.5rem 1rem; border: 1px dashed var(--studio-line); border-radius: 1rem; color: var(--studio-muted); text-align: center; background: color-mix(in srgb, var(--studio-surface) 65%, transparent); }
+  .tracking-empty-card > span { color: var(--sage-green); font-size: 2rem; }
+  .tracking-empty-card h2 { color: var(--studio-text); font-size: 1rem; font-weight: 850; }
+  .tracking-empty-card p { max-width: 30rem; font-size: .82rem; }
+
+  @media (max-width: 960px) { .tracking-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tracking-application-card { grid-template-columns: 1fr auto; } .tracking-card-fields { grid-column: 1 / -1; } }
+  @media (max-width: 640px) { .studio-document-status { margin-bottom: .75rem; } .tracking-controls { align-items: stretch; flex-direction: column; } .tracking-sort { justify-content: space-between; } .tracking-stat-grid { gap: .5rem; } .tracking-application-card { grid-template-columns: minmax(0, 1fr) auto; padding: .8rem; } .tracking-card-fields { grid-template-columns: 1fr; } .tracking-notes-field { grid-column: auto; } .tracking-card-meta { align-items: start; flex-direction: column; } .tracking-card-meta input { max-width: none; } }
   @media (max-width: 720px) { .studio-header { position: static !important; align-items: flex-start; } .studio-mobile-page-title { display: none; } .studio-mobile-export-button { width: 2.5rem; padding-right: 0; padding-left: 0; } .studio-mobile-export-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; } .career-tool-menu { position: static; top: auto; padding-right: .75rem; padding-left: .75rem; } .career-tool-menu-item > summary, .career-clear-button { width: 2.35rem; padding: .5rem; } .career-tool-menu-item > summary::after { display: none; } .career-tool-icon { width: 100%; height: 100%; margin: 0; font-size: 1.05rem; } .career-tool-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; } .career-tool-menu-content { position: absolute; top: calc(100% + .45rem); right: auto !important; left: 0 !important; width: min(680px, calc(100vw - 2rem)); max-height: min(calc(100dvh - 2rem), 680px); } .career-text-toolbar { position: static; top: auto; gap: .45rem; padding-right: .75rem; padding-left: .75rem; } .career-text-toolbar-group { flex: 1 1 100%; } .career-style-control-grid { grid-template-columns: 1fr; } .career-tailored-comparison { align-items: flex-start; flex-direction: column; } .career-preview-toolbar { align-items: flex-start; flex-direction: column; min-width: 0; } .career-preview-zoom { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; margin: .25rem 0 .5rem; } .career-preview-zoom button, .career-preview-zoom output { display: inline-flex; align-items: center; justify-content: center; min-width: 2rem; height: 2rem; border: 1px solid var(--form-border); border-radius: .45rem; color: var(--form-text); background: color-mix(in srgb, var(--form-surface) 82%, transparent); font-size: .85rem; font-weight: 800; } .career-preview-zoom button:disabled { cursor: not-allowed; opacity: .45; } .career-preview-zoom output { min-width: 3.1rem; color: var(--form-muted); } .career-preview-scale { justify-content: flex-start; min-width: 0; overflow: auto; } .career-preview-zoom-frame { zoom: var(--cover-preview-zoom); } .cover-letter-preview { width: 620px; min-height: 877px; padding: 52px; } }
   @media (max-width: 720px) { .studio-mobile-export-button { width: 2.5rem !important; } }
 

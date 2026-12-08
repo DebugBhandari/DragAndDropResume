@@ -2015,6 +2015,7 @@ export default function Home() {
         {message && <div className="career-status-message mx-auto max-w-[1800px] px-4 pt-3" role="status"><p className="career-message">{message}</p></div>}
 
         <main className="career-workspace career-document-workspace mx-auto max-w-[1800px] p-4 lg:p-6" aria-label="Résumé document editor">
+          <div className="studio-document-status" aria-label="Résumé document status"><span><b>{sectionOrder.length}</b> active sections</span><span><b>{experience.length + projects.length}</b> career entries</span><span>Autosaved locally</span></div>
           {tailoredResume && <div className="career-tailored-comparison" role="status"><div><p className="career-kicker">AI comparison ready</p><p className="mt-1 text-sm">Showing the <strong>{activeResumeVersion}</strong> complete résumé. Switch versions before continuing to edit.</p></div><div className="career-preview-version-toggle" role="group" aria-label="Compare original and tailored résumés"><button type="button" className={activeResumeVersion === 'original' ? 'career-preview-version-toggle-active' : ''} onClick={() => showResumeVersion('original')}>Original</button><button type="button" className={activeResumeVersion === 'tailored' ? 'career-preview-version-toggle-active' : ''} onClick={() => showResumeVersion('tailored')}>Tailored</button></div></div>}
           <div className="resume-editor-layout">
             <ResumeEditorSidebar />
